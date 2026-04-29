@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | Portal</title>
+    <style>
+        /* --- Root Variables & Reset --- */
+        :root {
+            --primary: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: var(--bg-dark);
+            background-image: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- Animations --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: var(--p-width); }
+        }
+
+        /* --- Main Portal Container --- */
+        .portal-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            width: 450px;
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+        }
+
+        /* --- Header & Logo --- */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            margin: 0 auto 15px;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        h2 { font-size: 1.8rem; letter-spacing: 1px; margin-bottom: 5px; }
+        p.subtitle { color: #94a3b8; font-size: 0.9rem; }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 20px 0 30px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Form Sections --- */
+        .form-step {
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .form-step.active { display: block; }
+
+        .input-group { margin-bottom: 1.5rem; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            margin-left: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+        }
+
+        /* --- Buttons --- */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 2rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .btn-next { background: var(--primary); color: white; }
+        .btn-prev { background: rgba(255,255,255,0.1); color: white; }
+        .btn-done { background: linear-gradient(to right, #10b981, #059669); color: white; }
+
+        button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        /* --- Success Screen --- */
+        #success-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            background: #10b981;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portal-card" id="portal-card">
+        <div class="header">
+            <div class="logo">S</div>
+            <h2>Student Portal</h2>
+            <p class="subtitle">Complete your registration profile</p>
+        </div>
+
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <form id="regForm">
+            <!-- STEP 1: Personal Info -->
+            <div class="form-step active" id="step1">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullname" placeholder="Enter your name">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="email@university.edu">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-next" onclick="nextStep(2)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Academic Info -->
+            <div class="form-step" id="step2">
+                <div class="input-group">
+                    <label>Course / Major</label>
+                    <select id="course">
+                        <option value="cs">Computer Science</option>
+                        <option value="eng">Engineering</option>
+                        <option value="biz">Business Administration</option>
+                        <option value="arts">Digital Arts</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Registration Number</label>
+                    <input type="text" id="regid" placeholder="e.g. 2026-STU-001">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(1)">Back</button>
+                    <button type="button" class="btn-next" onclick="nextStep(3)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Skills -->
+            <div class="form-step" id="step3">
+                <div class="input-group">
+                    <label>Primary Skill</label>
+                    <input type="text" id="skill" placeholder="e.g. Web Development, UI/UX">
+                </div>
+                <div class="input-group">
+                    <label>Experience Level</label>
+                    <select id="level">
+                        <option>Beginner</option>
+                        <option>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(2)">Back</button>
+                    <button type="button" class="btn-next" onclick="nextStep(4)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Password -->
+            <div class="form-step" id="step4">
+                <div class="input-group">
+                    <label>Set Secure Password</label>
+                    <input type="password" id="pass" placeholder="••••••••">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirm" placeholder="••••••••">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(3)">Back</button>
+                    <button type="button" class="btn-done" onclick="submitForm()">DONE</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Success Message -->
+        <div id="success-screen">
+            <div class="checkmark">✓</div>
+            <h3>Registration Complete!</h3>
+            <p class="subtitle" style="margin-top:10px">Welcome to the Student Portal. Your account is now active.</p>
+            <button class="btn-next" style="margin-top: 25px;" onclick="location.reload()">Go to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const progressBar = document.getElementById('progress-bar');
+
+        function updateProgress() {
+            const width = (currentStep / 4) * 100;
+            progressBar.style.width = width + '%';
+        }
+
+        function nextStep(step) {
+            // Basic Validation for current step
+            const activeStep = document.querySelector('.form-step.active');
+            const inputs = activeStep.querySelectorAll('input');
+            let valid = true;
+            
+            inputs.forEach(input => {
+                if(!input.value) {
+                    input.style.borderColor = "#ef4444";
+                    valid = false;
+                } else {
+                    input.style.borderColor = "rgba(255,255,255,0.1)";
+                }
+            });
+
+            if(!valid) return;
+
+            // Transition logic
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+        }
+
+        function submitForm() {
+            const pass = document.getElementById('pass').value;
+            const confirm = document.getElementById('confirm').value;
+
+            if(pass !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            // Hide form and show success
+            document.getElementById('regForm').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            document.querySelector('.subtitle').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'block';
+            
+            // Log data (Example of how you can use the variables)
+            console.log("Student Registered: ", document.getElementById('fullname').value);
+        }
+    </script>
+</body>
+</html>
